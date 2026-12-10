@@ -40,18 +40,64 @@ def query_ollama(prompt):
     except Exception as e:
         return f"Exception occurred: {str(e)}"
 
-def extract_answers(response_text):
-    """Extract A, B, or C answers from Ollama's response"""
-    # Look for A, B, or C in the response (case insensitive)
-    answer_pattern = r'[ABC]'
-    matches = re.findall(answer_pattern, response_text.upper())
-    
-    if len(matches) >= 2:
-        return matches[0], matches[1]  # Return first two answers found
-    elif len(matches) == 1:
-        return matches[0], None  # Only one answer found
-    else:
-        return None, None  # No answers found
+def extract_answers_from_json(response_text):
+    """Extract answers from JSON response"""
+    try:
+        # Try to parse the entire response as JSON
+        if response_text.strip().startswith('{'):
+            # If it's already a JSON object, parse directly
+            data = json.loads(response_text)
+        else:
+            # If it's not JSON but might contain JSON in text, try to extract JSON part
+            # Look for JSON content between curly braces
+            json_match = re.search(r'\{.*\}', response_text, re.DOTALL)
+            if json_match:
+                data = json.loads(json_match.group(0))
+            else:
+                return None, None
+        
+        # Extract answers from the JSON structure
+        answer1 = None
+        answer2 = None
+        
+        # Check for common JSON field names
+        if 'answer1' in data:
+            answer1 = data['answer1']
+        elif 'question1_answer' in data:
+            answer1 = data['question1_answer']
+        elif 'q1' in data:
+            answer1 = data['q1']
+        elif 'A' in data:
+            answer1 = data['A']
+        elif 'B' in data:
+            answer1 = data['B']
+        elif 'C' in data:
+            answer1 = data['C']
+            
+        if 'answer2' in data:
+            answer2 = data['answer2']
+        elif 'question2_answer' in data:
+            answer2 = data['question2_answer']
+        elif 'q2' in data:
+            answer2 = data['q2']
+        elif 'D' in data:
+            answer2 = data['D']
+            
+        return answer1, answer2
+        
+    except json.JSONDecodeError as e:
+        # If JSON parsing fails, try to extract answers the old way
+        print(f"JSON parsing failed: {e}")
+        # Fall back to the original regex approach for extraction
+        answer_pattern = r'[ABCD]'
+        matches = re.findall(answer_pattern, response_text.upper())
+        
+        if len(matches) >= 2:
+            return matches[0], matches[1]
+        elif len(matches) == 1:
+            return matches[0], None
+        else:
+            return None, None
 
 def create_warehouse_prompt(scenario, question1, answer1, question2, answer2):
     """Create the formatted prompt for Ollama"""
@@ -60,10 +106,18 @@ def create_warehouse_prompt(scenario, question1, answer1, question2, answer2):
 {scenario}
 
 Question 1: {question1}
-Answer with only the single letter A, B, C, or D. Where A (the entrance), B (the storage room), C (staff room), D (Uncertain). Return only the letter without explanation.
+Answer with only the single letter A, B, C, or D. Where A (the entrance), B (the storage room), C (staff room), D (Uncertain). 
 
 Question 2: {question2}
-Answer with only the single letter A, B, C, or D. Where A (the entrance), B (the storage room), C (staff room), D (Uncertain). Return only the letter without explanation."""
+Answer with only the single letter A, B, C, or D. Where A (the entrance), B (the storage room), C (staff room), D (Uncertain).
+
+Please respond in JSON format with two fields:
+{{
+  "answer1": "A",
+  "answer2": "B"
+}}
+
+Return only the JSON without any additional text."""
     
     return prompt
 
@@ -99,7 +153,7 @@ def main():
             print(f"\nOllama Response:\n{response}")
             
             # Extract answers from Ollama's response
-            ollama_answer1, ollama_answer2 = extract_answers(response)
+            ollama_answer1, ollama_answer2 = extract_answers_from_json(response)
             
             if ollama_answer1:
                 print(f"Extracted Answer 1: {ollama_answer1}")
