@@ -1,0 +1,17 @@
+# environment.yml
+name: amarchia-midterm
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - conda-forge::numpy
+  - conda-forge::pandas
+  - conda-forge::scikit-learn
+  - conda-forge::networkx 
+  - conda-forge::pygraphviz 
+  - conda-forge::graphviz
+  - default::matplotlib
+  - pip
+  - pip:
+    - Ollama
