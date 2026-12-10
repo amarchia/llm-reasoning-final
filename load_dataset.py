@@ -27,7 +27,7 @@ def query_ollama(prompt):
     try:
         # Run ollama command to query the model
         result = subprocess.run(
-            ['ollama', 'run', 'qwen3:4b-instruct', prompt],
+            ['ollama', 'run', 'qwen3.8:27b', prompt],
             capture_output=True,
             text=True,
             timeout=60  # 60 second timeout
@@ -99,6 +99,37 @@ def extract_answers_from_json(response_text):
         else:
             return None, None
 
+def evaluate_with_reevaluation(prompt, original_answer1, original_answer2, original_response):
+    """Re-evaluate answers if either is 'D' - only one re-evaluation allowed"""
+    # Check if any answer is 'D'
+    if original_answer1 == 'D' or original_answer2 == 'D':
+        # Prepare re-evaluation prompt
+        reevaluation_prompt = f"""You are being asked to think more carefully about the following question:
+{prompt}
+
+Your previous response was:
+{original_response}
+
+In your previous response, you indicated that you were uncertain about one of the answers (you gave a 'D').
+
+Please think about this again and re-evaluate both questions carefully. 
+- If you're certain about your answer now, provide it clearly
+- If you're still uncertain, state so explicitly
+
+For each question, please give only one answer: A, B, C, or D."""
+        
+        # Query the model with the re-evaluation prompt
+        reevaluation_response = query_ollama(reevaluation_prompt)
+        
+        # Extract answers from re-evaluation response
+        reevaluated_answer1, reevaluated_answer2 = extract_answers_from_json(reevaluation_response)
+        
+        # Always use the re-evaluated response, even if it still contains 'D'
+        # This ensures exactly one re-evaluation per query
+        return reevaluated_answer1, reevaluated_answer2, reevaluation_response
+    
+    return original_answer1, original_answer2, original_response
+
 def create_warehouse_prompt(scenario, question1, answer1, question2, answer2):
     """Create the formatted prompt for Ollama"""
     prompt = f"""There are two warehouse workers: John and Liz. There are three rooms in the warehouse: A (the entrance), B (the storage room), and C (staff room). There are three items: a loaf of bread, a key, and a box of widgets.
@@ -124,8 +155,13 @@ Return only the JSON without any additional text."""
 def main():
     print("Starting Ollama querying script with accuracy evaluation...")
     
-    total_questions = 0
-    correct_answers = 0
+    total_questions_1 = 0
+    total_questions_2 = 0
+    correct_answers_1 = 0
+    correct_answers_2 = 0
+    reevaluated_correct_answers_1 = 0
+    reevaluated_correct_answers_2 = 0
+    reevaluations_performed = 0
     
     # Process each row in the dataset
     for i, row in enumerate(numpy_data):
@@ -155,35 +191,74 @@ def main():
             # Extract answers from Ollama's response
             ollama_answer1, ollama_answer2 = extract_answers_from_json(response)
             
+            # Store original answers for re-evaluation tracking
+            original_answer1 = ollama_answer1
+            original_answer2 = ollama_answer2
+            original_response = response
+            
+            # Check if re-evaluation is needed (if either answer is 'D')
+            reevaluated = False
+            if ollama_answer1 == 'D' or ollama_answer2 == 'D':
+                print("\nRe-evaluating due to uncertain answers...")
+                reevaluated_answer1, reevaluated_answer2, reevaluation_response = evaluate_with_reevaluation(
+                    prompt, ollama_answer1, ollama_answer2, response)
+                
+                # Use the re-evaluated answers
+                ollama_answer1 = reevaluated_answer1
+                ollama_answer2 = reevaluated_answer2
+                reevaluated = True
+                reevaluations_performed += 1
+                print(f"Re-evaluation completed.")
+            
             if ollama_answer1:
                 print(f"Extracted Answer 1: {ollama_answer1}")
-                total_questions += 1
+                total_questions_1 += 1
                 if ollama_answer1 == answer1:
-                    print("✓ Correct!")
-                    correct_answers += 1
+                    print("Y Correct!")
+                    correct_answers_1 += 1
+                    # Check if this was re-evaluated and if the re-evaluated answer was correct
+                    if reevaluated and ollama_answer1 == answer1:
+                        reevaluated_correct_answers_1 += 1
                 else:
-                    print("✗ Incorrect")
+                    print("N Incorrect")
             else:
                 print("No valid answer found for Question 1")
             
             if ollama_answer2:
                 print(f"Extracted Answer 2: {ollama_answer2}")
-                total_questions += 1
+                total_questions_2 += 1
                 if ollama_answer2 == answer2:
-                    print("✓ Correct!")
-                    correct_answers += 1
+                    print("Y Correct!")
+                    correct_answers_2 += 1
+                    # Check if this was re-evaluated and if the re-evaluated answer was correct
+                    if reevaluated and ollama_answer2 == answer2:
+                        reevaluated_correct_answers_2 += 1
                 else:
-                    print("✗ Incorrect")
+                    print("N Incorrect")
             else:
                 print("No valid answer found for Question 2")
     
     # Print final accuracy
-    if total_questions > 0:
-        accuracy = (correct_answers / total_questions) * 100
+    if total_questions_1 > 0 or total_questions_2 > 0:
+        accuracy_1 = (correct_answers_1 / total_questions_1) * 100 if total_questions_1 > 0 else 0
+        accuracy_2 = (correct_answers_2 / total_questions_2) * 100 if total_questions_2 > 0 else 0
+        reevaluated_accuracy_1 = (reevaluated_correct_answers_1 / total_questions_1) * 100 if total_questions_1 > 0 else 0
+        reevaluated_accuracy_2 = (reevaluated_correct_answers_2 / total_questions_2) * 100 if total_questions_2 > 0 else 0
+        
         print(f"\n=== FINAL RESULTS ===")
-        print(f"Total questions answered: {total_questions}")
-        print(f"Correct answers: {correct_answers}")
-        print(f"Accuracy: {accuracy:.2f}%")
+        print(f"Total questions answered (Question 1): {total_questions_1}")
+        print(f"Correct answers (Question 1): {correct_answers_1}")
+        print(f"Accuracy (Question 1): {accuracy_1:.2f}%")
+        print(f"Correct answers (after re-evaluation, Question 1): {reevaluated_correct_answers_1}")
+        print(f"Accuracy (after re-evaluation, Question 1): {reevaluated_accuracy_1:.2f}%")
+        
+        print(f"\nTotal questions answered (Question 2): {total_questions_2}")
+        print(f"Correct answers (Question 2): {correct_answers_2}")
+        print(f"Accuracy (Question 2): {accuracy_2:.2f}%")
+        print(f"Correct answers (after re-evaluation, Question 2): {reevaluated_correct_answers_2}")
+        print(f"Accuracy (after re-evaluation, Question 2): {reevaluated_accuracy_2:.2f}%")
+        
+        print(f"\nRe-evaluations performed: {reevaluations_performed}")
     else:
         print("\nNo valid answers were extracted from the responses.")
 
