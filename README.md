@@ -12,7 +12,7 @@
 1. Clone this repository:
    ```bash
    git clone https://github.com/amarchia/llm-reasoning-final
-   cd llm-midterm
+   cd llm-reasoning-final
    ```
 
 2. Create the conda environment:
