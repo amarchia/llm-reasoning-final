@@ -1,0 +1,1006 @@
+Starting Ollama querying script with accuracy evaluation...
+
+--- Processing Row 1 ---
+Scenario: A loaf of bread is in the storage room when John and Liz see it. John leaves the warehouse. Liz puts the loaf of bread into the staff room. Liz leaves without speaking to John about her actions that day.
+Question 1: Where does John think the loaf of bread is?
+True Answer 1: B
+Question 2: Where would John think the loaf of bread is if Liz had spoken to him before leaving about her actions?
+True Answer 2: C
+
+Querying Ollama...
+Exception in thread Thread-2 (_readerthread):
+Traceback (most recent call last):
+  File "C:\Users\amarchia\miniconda3\envs\midterm\lib\threading.py", line 1016, in _bootstrap_inner
+    self.run()
+  File "C:\Users\amarchia\miniconda3\envs\midterm\lib\threading.py", line 953, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\amarchia\miniconda3\envs\midterm\lib\subprocess.py", line 1515, in _readerthread
+    buffer.append(fh.read())
+  File "C:\Users\amarchia\miniconda3\envs\midterm\lib\encodings\cp1252.py", line 23, in decode
+    return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+UnicodeDecodeError: 'charmap' codec can't decode byte 0x8f in position 332: character maps to <undefined>
+
+Ollama Response:
+Thinking...
+Let me analyze this step by step.
+
+Initial state: A loaf of bread is in the storage room (B) when John and 
+Liz see it.
+
+Events:
+1. John leaves the warehouse.
+2. Liz puts the loaf of bread into the staff room (C).
+3. Liz leaves without speaking to John about her actions that day.
+
+Question 1: Where does John think the loaf of bread is?
+- John saw the bread in the storage room (B) when he and Liz were there.
+- John left the warehouse.
+- Liz moved the bread to the staff room (C) after John left.
+- Liz did NOT speak to John about this.
+- So John's last knowledge is that the bread was in the storage room (B).
+- John would think the bread is still in B (the storage room).
+
+Answer 1: B
+
+Question 2: Where would John think the loaf of bread is if Liz had spoken 
+to him before leaving about her actions?
+- If Liz had told John she moved the bread to the staff room, John would 
+know it's in C (the staff room).
+
+Answer 2: C
+
+So the JSON should be:
+{
+  "answer1": "B",
+  "answer2": "C"
+}
+...done thinking.
+
+{
+  "answer1": "B",
+  "answer2": "C"
+}
+JSON parsing failed: Extra data: line 5 column 1 (char 39)
+Extracted Answer 1: A
+N Incorrect
+Extracted Answer 2: A
+N Incorrect
+
+--- Processing Row 2 ---
+Scenario: A key is in the storage room when John and Liz see it. John leaves the warehouse. Liz puts the loaf of bread into the staff room. Liz leaves without speaking to John about her actions that day.
+Question 1: Where does John think the key is?
+True Answer 1: B
+Question 2: Where would John think the key is if Liz had spoken to him before leaving about her actions?
+True Answer 2: B
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me analyze this problem carefully.
+
+Setup:
+- Two workers: John and Liz
+- Three rooms: A (entrance), B (storage room), C (staff room)
+- Three items: a loaf of bread, a key, a box of widgets
+
+Key events:
+1. A key is in the storage room (B) when John and Liz see it. So both John 
+and Liz know the key is in B.
+2. John leaves the warehouse.
+3. Liz puts the loaf of bread into the staff room (C).
+4. Liz leaves without speaking to John about her actions that day.
+
+Question 1: Where does John think the key is?
+
+John saw the key in the storage room (B). After John left, Liz moved the 
+bread to the staff room (C), but she did NOT move the key. The key was 
+never moved. Liz's action was putting the bread in the staff room, not the 
+key.
+
+So John thinks the key is in B (the storage room), because that's where he 
+last saw it, and no one told him it moved. In fact, it never moved.
+
+Wait, let me re-read. "A key is in the storage room when John and Liz see 
+it." This establishes the key's location as B. Then "Liz puts the loaf of 
+bread into the staff room." This is about the bread, not the key. The key 
+stays in B.
+
+John thinks the key is in B. Answer: B.
+
+Question 2: Where would John think the key is if Liz had spoken to him 
+before leaving about her actions?
+
+If Liz told John about her actions, she would say "I put the bread in the 
+staff room." She would NOT say she moved the key, because she didn't. The 
+key is still in B. So even if Liz told John, John would still think the 
+key is in B.
+
+Answer: B.
+
+So both answers are B.
+...done thinking.
+
+{
+  "answer1": "B",
+  "answer2": "B"
+}
+Extracted Answer 1: B
+Y Correct!
+Extracted Answer 2: B
+Y Correct!
+
+--- Processing Row 3 ---
+Scenario: A loaf of bread and the key are in the storage room when John and Liz see them. John leaves the warehouse. Liz puts the key into the staff room and lets John know. John returns to the warehouse and moves the key to the entrance without telling Liz.
+Question 1: Where does Liz think the key is?
+True Answer 1: C
+Question 2: Where would John think Liz thinks the key is if Liz had been told about John’s actions?
+True Answer 2: A
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me work through this step by step.
+
+Initial state:
+- Room A: entrance
+- Room B: storage room
+- Room C: staff room
+- Items: loaf of bread, key, box of widgets
+- Bread and key are in Room B (storage room) when John and Liz see them.
+
+Event 1: John leaves the warehouse.
+Event 2: Liz puts the key into the staff room (Room C) and lets John know.
+- After this: Liz knows the key is in Room C. John knows the key is in 
+Room C (Liz told him).
+Event 3: John returns to the warehouse and moves the key to the entrance 
+(Room A) without telling Liz.
+- After this: John knows the key is in Room A. Liz still thinks the key is 
+in Room C.
+
+Question 1: Where does Liz think the key is?
+- Liz moved the key to Room C (staff room) and told John. She was not told 
+about John moving it to Room A.
+- So Liz thinks the key is in Room C (staff room).
+- Answer: C
+
+Question 2: Where would John think Liz thinks the key is if Liz had been 
+told about John's actions?
+- This is asking: IF Liz had been told about John's actions (moving the 
+key to the entrance), where would John think Liz thinks the key is?
+- Wait, let me re-read: "Where would John think Liz thinks the key is if 
+Liz had been told about John's actions?"
+- If Liz had been told about John's actions (moving the key to the 
+entrance), then Liz would know the key is in the entrance (Room A).
+- So John would think Liz thinks the key is in Room A (the entrance).
+- Answer: A
+
+Wait, let me reconsider. The question says "if Liz had been told about 
+John's actions." This is a hypothetical. In reality, Liz was NOT told. But 
+the question asks what John would think Liz thinks, GIVEN that Liz was 
+told.
+
+If Liz was told that John moved the key to the entrance, then Liz would 
+know the key is in the entrance (Room A). John would know that Liz was 
+told, so John would think Liz thinks the key is in Room A.
+
+Answer: A
+
+So my answers are:
+- answer1: C
+- answer2: A
+...done thinking.
+
+{
+  "answer1": "C",
+  "answer2": "A"
+}
+Extracted Answer 1: C
+Y Correct!
+Extracted Answer 2: A
+Y Correct!
+
+--- Processing Row 4 ---
+Scenario: A box of widgets is in the storage room when John and Liz see it. John leaves the warehouse. Liz puts the box of widgets into the entrance. Liz leaves without speaking to John about her actions that day.
+Question 1: Where does John think the box of widgets is?
+True Answer 1: B
+Question 2: Where would John think the box of widgets is if Liz had spoken to him before leaving about her actions?
+True Answer 2: A
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me analyze this problem step by step.
+
+Initial state:
+- Box of widgets is in room B (storage room)
+- John and Liz both see it there
+
+Sequence of events:
+1. John and Liz see the box of widgets in B (storage room)
+2. John leaves the warehouse
+3. Liz puts the box of widgets into A (the entrance)
+4. Liz leaves without speaking to John about her actions
+
+Question 1: Where does John think the box of widgets is?
+- John saw the box in B (storage room)
+- John left before Liz moved it
+- Liz didn't tell John about moving it
+- So John still believes the box is in B (storage room)
+- Answer: B
+
+Question 2: Where would John think the box of widgets is if Liz had spoken 
+to him before leaving about her actions?
+- If Liz told John she moved the box to A (the entrance)
+- John would then believe the box is in A (the entrance)
+- Answer: A
+...done thinking.
+
+{
+  "answer1": "B",
+  "answer2": "A"
+}
+Extracted Answer 1: B
+Y Correct!
+Extracted Answer 2: A
+Y Correct!
+
+--- Processing Row 5 ---
+Scenario: A box of widgets is in the storage room when John and Liz see it. John leaves the warehouse. Liz puts the box of widgets into the entrance. Liz leaves after speaking to John about her actions that day.
+Question 1: Where does John think the box of widgets is?
+True Answer 1: A
+Question 2: Where would John think the box of widgets is if Liz had not spoken to him before leaving about her actions?
+True Answer 2: B
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me analyze this problem carefully.
+
+Initial state:
+- Box of widgets is in room B (storage room)
+- John and Liz both see it there
+
+Events:
+1. John leaves the warehouse.
+2. Liz puts the box of widgets into the entrance (room A).
+3. Liz leaves after speaking to John about her actions that day.
+
+Question 1: Where does John think the box of widgets is?
+
+The key here is that Liz spoke to John about her actions that day before 
+leaving. So John would know that Liz moved the box of widgets to the 
+entrance. Therefore, John thinks the box of widgets is in A (the 
+entrance).
+
+Question 2: Where would John think the box of widgets is if Liz had not 
+spoken to him before leaving about her actions?
+
+If Liz had NOT spoken to John about her actions, then John left before Liz 
+moved the box. John last saw the box in B (the storage room). Without the 
+conversation, John would still believe the box is in B (the storage room).
+
+So:
+- Answer 1: A
+- Answer 2: B
+...done thinking.
+
+{
+  "answer1": "A",
+  "answer2": "B"
+}
+Extracted Answer 1: A
+Y Correct!
+Extracted Answer 2: B
+Y Correct!
+
+--- Processing Row 6 ---
+Scenario: A loaf of bread and the key are in the storage room when John and Liz see them. John leaves the warehouse. Liz puts the key into the staff room and lets John know. John returns to the warehouse and moves the key to the entrance with telling Liz.
+Question 1: Where does Liz think the key is?
+True Answer 1: A
+Question 2: Where would John think Liz thinks the key is if Liz had not been told about John’s actions?
+True Answer 2: C
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me trace through the events carefully:
+
+1. Initially: Bread and key are in storage room (B).
+2. John leaves the warehouse.
+3. Liz puts the key into the staff room (C) and tells John.
+4. John returns to the warehouse and moves the key to the entrance (A) 
+without telling Liz.
+
+Question 1: Where does Liz think the key is?
+- Liz put the key in the staff room (C).
+- Liz was told by herself (she did it) and told John.
+- John moved the key to the entrance (A) but did NOT tell Liz.
+- So Liz still thinks the key is in the staff room (C).
+- Answer: C
+
+Question 2: Where would John think Liz thinks the key is if Liz had not 
+been told about John's actions?
+- The question says "if Liz had not been told about John's actions" - this 
+is the same as what actually happened (John moved the key without telling 
+Liz).
+- John knows that he told Liz where he put the key (staff room, C).
+- John also knows that Liz moved the key to the staff room and told him.
+- John then moved the key to the entrance without telling Liz.
+- So John knows that Liz's last knowledge was that the key is in the staff 
+room (C).
+- John thinks Liz thinks the key is in the staff room (C).
+- Answer: C
+
+Wait, let me re-read Question 2: "Where would John think Liz thinks the 
+key is if Liz had not been told about John's actions?"
+
+This is asking: John's belief about Liz's belief about the key's location, 
+given that Liz was not told about John's actions.
+
+John knows:
+- Liz put the key in the staff room (C)
+- Liz told John she put it in the staff room
+- John moved the key to the entrance (A)
+- John did NOT tell Liz about moving it
+
+So John knows that Liz's last information is that the key is in the staff 
+room (C).
+John thinks Liz thinks the key is in the staff room (C).
+
+Answer: C
+
+So both answers are C.
+...done thinking.
+
+{
+  "answer1": "C",
+  "answer2": "C"
+}
+Extracted Answer 1: C
+N Incorrect
+Extracted Answer 2: C
+Y Correct!
+
+--- Processing Row 7 ---
+Scenario: A loaf of bread, box of widgets, and the key are in the storage room when John and Liz see them. John leaves the warehouse. Liz puts the widgets into the staff room and lets John know. John returns to the warehouse and moves the widgets to the entrance with telling Liz.
+Question 1: Where does Liz think the widgets are?
+True Answer 1: A
+Question 2: Where would John think Liz thinks the widgets are if Liz had not been told about John’s actions?
+True Answer 2: C
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me work through this step by step.
+
+Initial state: All three items (bread, widgets, key) are in room B 
+(storage room).
+
+Events in order:
+1. John leaves the warehouse.
+2. Liz puts the widgets into the staff room (C) and lets John know.
+   - After this: Liz knows widgets are in C. John is told, so John also 
+knows widgets are in C.
+3. John returns to the warehouse and moves the widgets to the entrance (A) 
+without telling Liz.
+   - After this: John knows widgets are in A. Liz still thinks widgets are 
+in C (since John didn't tell her).
+
+Question 1: Where does Liz think the widgets are?
+- Liz was told John moved the widgets to C (staff room). She was NOT told 
+about John's second move to A.
+- So Liz thinks the widgets are in C (staff room).
+- Answer: C
+
+Question 2: Where would John think Liz thinks the widgets are if Liz had 
+not been told about John's actions?
+- Wait, let me re-read this. "Where would John think Liz thinks the 
+widgets are if Liz had not been told about John's actions?"
+- This is asking: John's belief about Liz's belief.
+- John moved the widgets to A without telling Liz. So John knows that Liz 
+doesn't know about this move.
+- The last thing Liz knew was that the widgets were in C (staff room) - 
+because she moved them there.
+- John knows he didn't tell Liz about moving them to A, so John would 
+think Liz still believes the widgets are in C.
+- Answer: C
+
+Wait, let me re-read question 2 more carefully: "Where would John think 
+Liz thinks the widgets are if Liz had not been told about John's actions?"
+
+The phrase "if Liz had not been told about John's actions" - this seems to 
+be clarifying the scenario (which is already the case - John moved them 
+without telling Liz). So the question is simply: what does John think Liz 
+believes about the widget location?
+
+John knows:
+- He moved the widgets to A (entrance)
+- He did NOT tell Liz about this move
+- The last thing Liz knew was that widgets were in C (she put them there)
+
+So John would think Liz believes the widgets are in C (staff room).
+
+Answer: C
+...done thinking.
+
+{
+  "answer1": "C",
+  "answer2": "C"
+}
+Extracted Answer 1: C
+N Incorrect
+Extracted Answer 2: C
+Y Correct!
+
+--- Processing Row 8 ---
+Scenario: A box of widgets and loaf of bread are in the storage room when John and Liz see them. John and Liz put the widgets into the staff room. John moves the widgets into the entrance after Liz leaves. Liz returns and moves the loaf of bead to the staff room without telling John.
+Question 1: Where does John think the bread is?
+True Answer 1: B
+Question 2: Where would John think Liz thinks the bread is if Liz had told John?
+True Answer 2: C
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me carefully trace through the events to determine what John and Liz 
+know.
+
+Initial state:
+- Room A (entrance): empty
+- Room B (storage room): loaf of bread, box of widgets
+- Room C (staff room): empty
+- John and Liz are present, they see the items.
+
+Event 1: John and Liz put the widgets into the staff room (C).
+- Room A: empty
+- Room B: loaf of bread
+- Room C: box of widgets
+- Both John and Liz know this.
+
+Event 2: John moves the widgets into the entrance (A) after Liz leaves.
+- Room A: box of widgets
+- Room B: loaf of bread
+- Room C: empty
+- John knows this. Liz does NOT know this (she left).
+
+Event 3: Liz returns and moves the loaf of bread to the staff room (C) 
+without telling John.
+- Room A: box of widgets
+- Room B: empty
+- Room C: loaf of bread
+- Liz knows this. John does NOT know this.
+
+Question 1: Where does John think the bread is?
+
+John's knowledge:
+- He knows bread was initially in B (storage room).
+- He moved widgets from B to C, then from C to A. But he never moved the 
+bread.
+- Liz left, and he didn't see her move the bread.
+- So John still thinks the bread is in B (the storage room).
+
+Answer 1: B
+
+Question 2: Where would John think Liz thinks the bread is if Liz had told 
+John?
+
+This is asking: If Liz had told John where she moved the bread, what would 
+John think Liz thinks the bread is?
+
+Wait, let me re-read: "Where would John think Liz thinks the bread is if 
+Liz had told John?"
+
+Hmm, this is a bit confusing. Let me parse it carefully.
+
+"Where would John think Liz thinks the bread is if Liz had told John?"
+
+I think this is asking: If Liz had told John (where she put the bread), 
+where would John think Liz thinks the bread is?
+
+If Liz told John she moved the bread to C, then John would know Liz put 
+the bread in C. So John would think Liz thinks the bread is in C.
+
+Answer 2: C
+
+Wait, let me reconsider. The question says "if Liz had told John" - this 
+is a hypothetical. In reality, Liz did NOT tell John. But the question 
+asks what would happen in the hypothetical where she did tell him.
+
+If Liz told John she moved the bread to C, then John would know Liz put it 
+in C. So John would believe Liz thinks the bread is in C.
+
+Answer 2: C
+
+Let me verify my answers:
+- Answer 1: B (John thinks bread is still in storage room because he never 
+saw it moved)
+- Answer 2: C (If Liz told John she moved bread to staff room, John would 
+think Liz believes bread is in staff room)
+...done thinking.
+
+{
+  "answer1": "B",
+  "answer2": "C"
+}
+Extracted Answer 1: B
+Y Correct!
+Extracted Answer 2: C
+Y Correct!
+
+--- Processing Row 9 ---
+Scenario: A box of widgets and a loaf of bread are in the storage room when John and Liz see them. John and Liz put the widgets into the staff room. John moves the widgets into the entrance after Liz leaves. Liz returns and moves the loaf of bread to the staff room with telling John.
+Question 1: Where does John think the bread is?
+True Answer 1: C
+Question 2: Where would John think Liz thinks the bread is if Liz had not told John?
+True Answer 2: B
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me carefully trace through the events to answer these questions.
+
+Initial state:
+- Room A (entrance): nothing
+- Room B (storage room): loaf of bread, box of widgets
+- Room C (staff room): nothing
+
+Event 1: John and Liz put the widgets into the staff room (C).
+- Room A: nothing
+- Room B: loaf of bread
+- Room C: box of widgets
+
+Event 2: John moves the widgets into the entrance (A) after Liz leaves.
+- Liz leaves, so she doesn't see this.
+- Room A: box of widgets
+- Room B: loaf of bread
+- Room C: nothing
+
+Question 1: Where does John think the bread is?
+
+John knows:
+- He put the widgets in C (with Liz)
+- He then moved the widgets to A (after Liz left)
+- He knows the bread was in B initially and hasn't been moved by him.
+
+John doesn't know that Liz moved the bread to C. Wait, let me re-read.
+
+"Liz returns and moves the loaf of bread to the staff room with telling 
+John."
+
+I think "with telling John" means "without telling John" - this is likely 
+a typo for "without telling John."
+
+So after Liz returns:
+- Room A: box of widgets
+- Room B: nothing
+- Room C: box of widgets, loaf of bread
+
+John's knowledge:
+- John moved widgets to A
+- John never saw the bread move
+- John thinks the bread is still in B (the storage room)
+
+So Question 1: John thinks the bread is in B (storage room). Answer: B
+
+Question 2: Where would John think Liz thinks the bread is if Liz had not 
+told John?
+
+Liz's knowledge:
+- Liz put the widgets in C (with John)
+- Liz left before John moved widgets to A, so Liz doesn't know where the 
+widgets are (she thinks they're in C)
+- Liz returns and moves the bread to C (staff room)
+- Liz knows she moved the bread to C
+
+So Liz thinks the bread is in C (staff room) - because she put it there 
+herself.
+
+John would think: Liz was in the room, she knows the bread was in B. She 
+then moved it to C. So Liz knows the bread is in C.
+
+Wait, let me reconsider. John knows:
+- The bread was in B initially
+- Liz left (so she was in the room when bread was in B)
+- Liz returns and moves the bread to C (but doesn't tell John)
+
+If Liz had NOT told John, then John would think:
+- The bread was in B
+- Liz left (she knew bread was in B)
+- Liz returned (she still thinks bread is in B unless she moved it)
+
+Wait, but the question says "Liz returns and moves the loaf of bread to 
+the staff room without telling John." So Liz DOES move the bread, but 
+doesn't tell John.
+
+If Liz didn't tell John, John doesn't know she moved the bread. So John 
+would think the bread is still in B.
+
+For Question 2: Where would John think Liz thinks the bread is?
+
+If Liz moved the bread to C herself, she knows it's in C. But if Liz 
+didn't tell John, John doesn't know she moved it.
+
+So John would think: Liz knows the bread was in B (she was there when they 
+saw it), and if she didn't move it, she'd think it's in B. But wait - the 
+question is asking where John thinks Liz thinks the bread is.
+
+Actually, let me re-read: "Where would John think Liz thinks the bread is 
+if Liz had not told John?"
+
+If Liz had not told John, John wouldn't know Liz moved the bread. So John 
+would think:
+- The bread is still in B (his own belief)
+- Liz last saw the bread in B
+- Liz doesn't know John moved the widgets (that's irrelevant to bread)
+- So John thinks Liz thinks the bread is in B
+
+Wait, but actually John knows that Liz moved the bread? Let me re-read the 
+problem.
+
+"Liz returns and moves the loaf of bread to the staff room with telling 
+John."
+
+I think "with telling" is a typo for "without telling." So Liz moves the 
+bread without telling John.
+
+If Liz didn't tell John:
+- John doesn't know the bread was moved
+- John thinks bread is in B
+- John thinks Liz thinks bread is in B (since she last saw it in B and 
+doesn't know it was moved - well, she DID move it, but John doesn't know 
+that)
+
+Actually wait - if Liz moved the bread herself, she KNOWS where it is. She 
+put it in C. So Liz definitely thinks the bread is in C.
+
+But John doesn't know Liz moved it (because she didn't tell him). So John 
+would think Liz still thinks the bread is in B.
+
+So Question 2 answer: B
+
+Let me confirm:
+- Q1: John thinks bread is in B (he never saw it moved) â†’ B
+- Q2: John thinks Liz thinks bread is in B (because she didn't tell him, 
+he assumes she still thinks it's where it was when she left) â†’ B
+
+Both answers are B.
+...done thinking.
+
+{
+  "answer1": "B",
+  "answer2": "B"
+}
+Extracted Answer 1: B
+N Incorrect
+Extracted Answer 2: B
+Y Correct!
+
+--- Processing Row 10 ---
+Scenario: A loaf of bread, box of widgets, and the key are in the staff room. John brings the key to the entrance without Liz seeing. Liz brings the widgets to the storage room without John seeing. John asks Liz where the bread is, is told the staff room, and then without telling Liz brings the bread to the entrance.
+Question 1: Where does Liz believe are the widgets?
+True Answer 1: B
+Question 2: Where would the widgets be if John had moved them instead of the key?
+True Answer 2: A
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me carefully work through this problem step by step.
+
+Initial state:
+- Room A: entrance
+- Room B: storage room
+- Room C: staff room
+- Items: loaf of bread, key, box of widgets
+- Initial location: All three items (bread, key, widgets) are in Room C 
+(staff room)
+
+Events:
+1. John brings the key to the entrance (Room A) without Liz seeing.
+   - State: Key â†’ A, Bread â†’ C, Widgets â†’ C
+   - John knows: Key in A, Bread in C, Widgets in C
+   - Liz knows: Key in C, Bread in C, Widgets in C (she didn't see John 
+move the key)
+
+2. Liz brings the widgets to the storage room (Room B) without John 
+seeing.
+   - State: Key â†’ A, Bread â†’ C, Widgets â†’ B
+   - John knows: Key in A, Bread in C, Widgets in C (he didn't see Liz 
+move the widgets)
+   - Liz knows: Key in C (she doesn't know John moved it), Bread in C, 
+Widgets in B
+
+3. John asks Liz where the bread is, is told the staff room, and then 
+without telling Liz brings the bread to the entrance (Room A).
+   - State: Key â†’ A, Bread â†’ A, Widgets â†’ B
+   - John knows: Key in A, Bread in A, Widgets in C (he still thinks 
+widgets are in C)
+   - Liz knows: Key in C (she doesn't know John moved it), Bread in A (she 
+moved it... wait, no. John brought the bread to the entrance without 
+telling Liz.)
+   
+   Wait, let me re-read: "John asks Liz where the bread is, is told the 
+staff room, and then without telling Liz brings the bread to the 
+entrance."
+   
+   So John asked Liz where the bread is. Liz said "staff room" (Room C). 
+Then John brought the bread to the entrance (Room A) without telling Liz.
+   
+   - Final State: Key â†’ A, Bread â†’ A, Widgets â†’ B
+   - John knows: Key in A, Bread in A, Widgets in C (he didn't see Liz 
+move widgets)
+   - Liz knows: Key in C (she didn't see John move it), Bread in C (John 
+moved it without her knowing... wait, John brought the bread to the 
+entrance without telling Liz. So Liz still thinks bread is in C), Widgets 
+in B
+
+Question 1: Where does Liz believe are the widgets?
+Liz herself moved the widgets to Room B (storage room). She knows she put 
+them there. So Liz believes the widgets are in Room B (the storage room).
+
+Answer: B
+
+Question 2: Where would the widgets be if John had moved them instead of 
+the key?
+This is a counterfactual question. Let me re-read the scenario with this 
+change.
+
+If John had moved the widgets instead of the key:
+- Initial state: All items in C (staff room)
+- John brings the widgets to the entrance (Room A) without Liz seeing.
+  - State: Widgets â†’ A, Bread â†’ C, Key â†’ C
+- Liz brings the widgets to the storage room (Room B) without John seeing.
+  
+  Wait, but if John already moved the widgets to A, then Liz wouldn't be 
+able to bring the widgets from C to B because they're not in C anymore. 
+
+Hmm, let me re-read the original scenario more carefully.
+
+"John brings the key to the entrance without Liz seeing."
+"Liz brings the widgets to the storage room without John seeing."
+
+If instead "John brings the widgets to the entrance without Liz seeing," 
+then:
+- State after John's move: Widgets â†’ A, Bread â†’ C, Key â†’ C
+- Then "Liz brings the widgets to the storage room without John seeing."
+
+But wait - if the widgets are in A (entrance), Liz would need to go to A 
+to get them. The scenario says "Liz brings the widgets to the storage 
+room" - this implies she has them or goes to get them. If she's bringing 
+them TO the storage room, she must be carrying them or taking them from 
+somewhere.
+
+Actually, I think the question is asking: in the counterfactual where John 
+moved the widgets (instead of the key) to the entrance, where would the 
+widgets be at the end?
+
+If John moved widgets to A: Widgets â†’ A, Bread â†’ C, Key â†’ C
+Then Liz "brings the widgets to the storage room" - but the widgets are in 
+A, not in C. Would Liz go to A to get them? The original action was "Liz 
+brings the widgets to the storage room" - this is her action of moving 
+widgets to B. In the counterfactual, if John already moved the widgets to 
+A, then Liz's action of "bringing widgets to B" would depend on where she 
+finds them.
+
+Actually, I think the simplest interpretation is: in the counterfactual, 
+John moves the widgets to A (instead of moving the key). Then Liz's action 
+of moving widgets to B still happens (she takes the widgets to B). But 
+wait, if John already moved the widgets to A, Liz would need to find them 
+in A first.
+
+Hmm, but I think the most natural reading is:
+- Counterfactual: John moves widgets to A (instead of key to A)
+- Liz moves widgets to B (same action as before)
+- John moves bread to A (same as before)
+
+If Liz moves the widgets to B, then the widgets end up in B.
+
+Wait, but if John moved the widgets to A first, and then Liz "brings the 
+widgets to the storage room" - she would take them from wherever they are 
+and put them in B. So the widgets would be in B.
+
+Actually, I think the answer is B. Liz's action is to bring the widgets to 
+the storage room (B), regardless of where she picks them up from. So the 
+widgets end up in B.
+
+Let me reconsider. The question says "Where would the widgets be if John 
+had moved them instead of the key?" This means John moves the widgets to 
+the entrance. Then Liz still does her action of moving widgets to B. Then 
+John moves bread to A.
+
+Final state in counterfactual: Widgets â†’ B, Bread â†’ A, Key â†’ C
+
+So the answer to Question 2 is B.
+
+Wait, but I need to think about whether Liz would even be able to move the 
+widgets if they're in A. The original scenario has all items starting in 
+C. If John moves widgets to A, they're in A. Then Liz "brings the widgets 
+to the storage room" - she would go to A, pick them up, and bring them to 
+B. So yes, they end up in B.
+
+Answer: B
+
+So my answers are:
+- Question 1: B
+- Question 2: B
+...done thinking.
+
+{
+  "answer1": "B",
+  "answer2": "B"
+}
+Extracted Answer 1: B
+Y Correct!
+Extracted Answer 2: B
+N Incorrect
+
+--- Processing Row 11 ---
+Scenario: A loaf of bread, box of widgets, and the key are in the staff room. John brings the key to the entrance without Liz seeing. Liz brings the widgets to the storage room without John seeing. John asks Liz where the bread is, is told the staff room, and then without telling John she brings the bread to the entrance.
+Question 1: Where does John think the bread is?
+True Answer 1: C
+Question 2: Where would John think the bread is if Liz told him?
+True Answer 2: A
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me trace through the events carefully:
+
+1. Initially: bread, widgets, and key are all in the staff room (C).
+
+2. John brings the key to the entrance (A) without Liz seeing.
+   - John knows: key is at A, bread is at C, widgets are at C
+   - Liz knows: key is at C (she didn't see John move it), bread is at C, 
+widgets are at C
+
+3. Liz brings the widgets to the storage room (B) without John seeing.
+   - John knows: key is at A, bread is at C, widgets are at C (he didn't 
+see Liz move them)
+   - Liz knows: key is at C (she didn't see John move it), bread is at C, 
+widgets are at B
+
+4. John asks Liz where the bread is, is told the staff room (C).
+   - John knows: bread is at C (confirmed by Liz)
+   - Liz knows: bread is at C
+
+5. Without telling John, Liz brings the bread to the entrance (A).
+   - John knows: bread is at C (he was told by Liz, and didn't see her 
+move it)
+   - Liz knows: bread is at A
+
+Question 1: Where does John think the bread is?
+John was told the bread is in the staff room (C), and he didn't see Liz 
+move it. So John thinks the bread is in C (staff room).
+
+Answer 1: C
+
+Question 2: Where would John think the bread is if Liz told him?
+If Liz told John where the bread is, she would tell him it's at the 
+entrance (A). So John would think the bread is at A.
+
+Answer 2: A
+...done thinking.
+
+{
+  "answer1": "C",
+  "answer2": "A"
+}
+Extracted Answer 1: C
+Y Correct!
+Extracted Answer 2: A
+Y Correct!
+
+--- Processing Row 12 ---
+Scenario: The key is in the staff room. John is truthful but confused and believes the key is in the entrance. Liz moves the bread from the storage room to the staff room. John tells her the key is in the entrance.
+Question 1: Where does Liz believe the key is?
+True Answer 1: A
+Question 2: Where would the key be if John was not confused?
+True Answer 2: C
+
+Querying Ollama...
+
+Ollama Response:
+Thinking...
+Let me analyze this problem carefully.
+
+Given information:
+- Two workers: John and Liz
+- Three rooms: A (entrance), B (storage room), C (staff room)
+- Three items: loaf of bread, key, box of widgets
+- The key is in the staff room (C) - this is the actual truth
+- John is truthful but confused and believes the key is in the entrance 
+(A)
+- Liz moves the bread from the storage room (B) to the staff room (C)
+- John tells Liz the key is in the entrance (A)
+
+Question 1: Where does Liz believe the key is?
+
+John is truthful but confused. He believes the key is in the entrance (A). 
+When he tells Liz "the key is in the entrance," he's being truthful about 
+his belief. 
+
+Now, does Liz believe John? The problem says John is "truthful but 
+confused." Liz knows this? Let me re-read...
+
+Actually, the problem doesn't explicitly state what Liz knows about John's 
+confusion. Let me think about this more carefully.
+
+The problem states: "John is truthful but confused and believes the key is 
+in the entrance." This is stated as a fact to us (the reader). 
+
+John tells Liz the key is in the entrance. Since John is truthful (he 
+reports what he believes), and he's confused (his belief is wrong), he 
+tells Liz the key is in the entrance.
+
+Now, the question is: does Liz know John is confused? The problem doesn't 
+explicitly say. 
+
+However, the key point is: Liz hears John say the key is in the entrance. 
+Since John is described as "truthful" (he says what he believes), Liz 
+would likely take his word for it, unless she knows he's confused.
+
+Wait, but the problem doesn't say Liz knows John is confused. It just says 
+John is truthful but confused. If Liz doesn't know John is confused, she 
+would believe him and think the key is in the entrance (A).
+
+But actually, let me reconsider. The problem says "John is truthful but 
+confused." This is information given to us. The question is whether Liz 
+knows this.
+
+Since the problem doesn't state that Liz knows John is confused, and John 
+is described as "truthful" (meaning he says what he genuinely believes), 
+Liz would likely believe what John says - that the key is in the entrance 
+(A).
+
+Actually, I need to think about this differently. The problem states John 
+is "truthful but confused." If we're told this as a fact, it might be 
+general knowledge. But Liz's perspective - she hears John say the key is 
+in the entrance. If she trusts John (who is truthful), she'd believe the 
+key is in the entrance.
+
+I'll go with A for Question 1.
+
+Question 2: Where would the key be if John was not confused?
+
+If John was not confused, he would correctly know where the key is. The 
+key is actually in the staff room (C). So if John were not confused, he 
+would know the key is in the staff room (C).
+
+The answer is C for Question 2.
+
+Let me format the response as JSON.
+...done thinking.
+
+{
+  "answer1": "A",
+  "answer2": "C"
+}
+Extracted Answer 1: A
+Y Correct!
+Extracted Answer 2: C
+Y Correct!
+
+=== FINAL RESULTS ===
+Total questions answered (Question 1): 12
+Correct answers (Question 1): 8
+Accuracy (Question 1): 66.67%
+Correct answers (after re-evaluation, Question 1): 0
+Accuracy (after re-evaluation, Question 1): 0.00%
+
+Total questions answered (Question 2): 12
+Correct answers (Question 2): 10
+Accuracy (Question 2): 83.33%
+Correct answers (after re-evaluation, Question 2): 0
+Accuracy (after re-evaluation, Question 2): 0.00%
+
+Re-evaluations performed: 0
